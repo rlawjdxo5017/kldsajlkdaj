@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>임신 시기별 특징 단답형 퀴즈</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --secondary: #f1f5f9;
+      --secondary-hover: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --correct: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong: #dc2626;
+      --wrong-bg: #fef2f2;
+      --accent: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      padding: 32px;
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .badge.wrong-mode {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .mode-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      padding: 10px 16px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: var(--secondary);
+      color: var(--text);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+
+    .btn-wrong-mode {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn-wrong-mode:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--secondary);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      margin-bottom: 20px;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .q-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .q-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.05rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    input[type="text"]:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: white;
+      padding: 0 24px;
+      font-size: 1rem;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .helper-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .feedback {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--correct-bg);
+      border: 1px solid #bbf7d0;
+      color: #15803d;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: var(--wrong-bg);
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    /* 결과 화면 */
+    .result-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #eef2ff;
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 20px;
+      font-weight: 800;
+    }
+
+    .score-circle span {
+      font-size: 2rem;
+    }
+
+    .score-circle small {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .wrong-list {
+      margin-top: 24px;
+      text-align: left;
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .wrong-list h3 {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .wrong-item {
+      padding: 10px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .wrong-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .wrong-item .ans {
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-group">
+        <h1>임신 시기별 특징 퀴즈</h1>
+        <span id="modeBadge" class="badge">전체 문제 모드 (랜덤)</span>
+      </div>
+      <div class="mode-controls">
+        <button id="btnAllMode" class="btn-outline" onclick="startQuiz('all')">전체 풀기</button>
+        <button id="btnWrongMode" class="btn-wrong-mode" onclick="startQuiz('wrong')">오답만 풀기 (<span id="wrongCountHeader">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- 퀴즈 영역 -->
+    <div id="quizScreen">
+      <div class="progress-bar-wrap">
+        <div id="progressBar" class="progress-bar-fill"></div>
+      </div>
+      <div class="stats-row">
+        <span id="progressText">1 / 45</span>
+        <span>정답: <strong id="correctCount">0</strong>개 · 누적 오답: <strong id="totalWrongCount">0</strong>개</span>
+      </div>
+
+      <div class="question-box">
+        <div class="q-label">다음 특징이 나타나는 임신 시기는?</div>
+        <div id="questionText" class="q-text">문제를 불러오는 중...</div>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="answerInput" placeholder="예: 1개월, 1~2개월, 9~10" autocomplete="off" />
+        <button id="submitBtn" class="btn-submit" onclick="checkAnswer()">제출</button>
+      </div>
+      <div class="helper-text">
+        * 숫자만 입력해도 됩니다 (예: 9~10개월 → 9~10 또는 9, 10 / 1과 10은 정확히 구분됩니다). Enter 키로 제출 및 다음 이동이 가능합니다.
+      </div>
+
+      <div id="feedbackBox" class="feedback">
+        <div id="feedbackTitle" class="feedback-title"></div>
+        <div id="feedbackDetail"></div>
+      </div>
+
+      <button id="nextBtn" class="btn-primary" style="display: none;" onclick="nextQuestion()">다음 문제 →</button>
+    </div>
+
+    <!-- 결과 영역 -->
+    <div id="resultScreen" class="result-screen">
+      <div class="score-circle">
+        <span id="finalScore">0%</span>
+        <small id="finalRatio">0 / 0</small>
+      </div>
+      <h2 id="resultHeading">퀴즈 완료!</h2>
+      <p id="resultSubtext" style="color: var(--muted); margin-top: 8px;"></p>
+
+      <div id="wrongListContainer" class="wrong-list" style="display: none;">
+        <h3>현재 오답 노트 목록</h3>
+        <div id="wrongListItems"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btnRetryWrongResult" class="btn-wrong-mode" style="padding: 14px; font-size: 1rem;" onclick="startQuiz('wrong')">
+          오답만 다시 풀기 (<span id="wrongCountResult">0</span>문제)
+        </button>
+        <button class="btn-primary" onclick="startQuiz('all')">전체 문제 처음부터 다시 풀기</button>
+        <button class="btn-outline" onclick="clearWrongNotes()">오답 노트 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_DATA = [
+      { id: 1, q: "심장,혈관,근육 등 신테조직이 형성된다", a: "1개월" },
+      { id: 2, q: "각 기관이 발생한다", a: "1개월" },
+      { id: 3, q: "심장이 발달하여 심장 박동소리를 들을 수 있다", a: "2개월" },
+      { id: 4, q: "머리와 몸, 팔다리를 구분할 수 있다", a: "2개월" },
+      { id: 5, q: "월경이 중단되고 기초체온이 높아져 계속 지속된다.", a: "1~2개월" },
+      { id: 6, q: "유방이 아프고 팽창한 느낌이 든다.", a: "1~2개월" },
+      { id: 7, q: "입덧이 시작된다.", a: "1~2개월" },
+      { id: 8, q: "생식 기관이 발달하여 성별이 구분된다.", a: "3개월" },
+      { id: 9, q: "손가락,발가락이 생긴다", a: "3개월" },
+      { id: 10, q: "신체가 움직인다.", a: "4개월" },
+      { id: 11, q: "뇌 발달에 따라 쾌감,불쾌감,불안 등의 기본적인 감정을 느끼게 된다.", a: "4개월" },
+      { id: 12, q: "신체의 움직임이 활발하다.", a: "5개월" },
+      { id: 13, q: "청각이 발달한다.", a: "5개월" },
+      { id: 14, q: "뼈와 근육이 발달한다.", a: "6개월" },
+      { id: 15, q: "디양한 표정을 짓는다.", a: "6개월" },
+      { id: 16, q: "머리카락과 눈썹 등이 섬세하게 자란다", a: "6개월" },
+      { id: 17, q: "뇌가 발육하여 의식적으로 몸을 움직인다", a: "7개월" },
+      { id: 18, q: "주변 자극에 적극적으로 반응한다", a: "7개월" },
+      { id: 19, q: "밝음과 어두움을 구별한다", a: "7개월" },
+      { id: 20, q: "청각과 시각이 완성된다", a: "8개월" },
+      { id: 21, q: "태아의 조직과 기능이 거의 완성된다", a: "8개월" },
+      { id: 22, q: "폐와 신장 기능이 성숙하여 호흡이 가능해진다", a: "9개월" },
+      { id: 23, q: "피하지방이 증가한다", a: "9개월" },
+      { id: 24, q: "신체 각 기관이 완전히 성숙한다", a: "10개월" },
+      { id: 25, q: "태아는 자궁 아래쪽으로 내려온다", a: "10개월" },
+      { id: 26, q: "소변이 자주 마렵다", a: "3~4개월" },
+      { id: 27, q: "변비 증세가 나타나기도 한다", a: "3~4개월" },
+      { id: 28, q: "태반이 완성된다", a: "4개월" },
+      { id: 29, q: "입덧이 줄어든다", a: "3~4개월" },
+      { id: 30, q: "식욕이 왕성해진다", a: "3~4개월" },
+      { id: 31, q: "태동을 느낀다", a: "5개월" },
+      { id: 32, q: "태반이 안정되어 유산의 위협이 줄어든다", a: "5~6개월" },
+      { id: 33, q: "배가 눈에 띄게 불러온다.", a: "5~6개월" },
+      { id: 34, q: "유방이 눈에 띄게 커진다", a: "5~6개월" },
+      { id: 35, q: "체중이 본격적으로 늘기 시작한다", a: "5~6개월" },
+      { id: 36, q: "빈혈방지를 위해 철분제를 복용해야한다", a: "5~6개월" },
+      { id: 37, q: "기형아 출산방지를 위해서 엽산 보충제를 먹어야한다", a: "1~2개월" },
+      { id: 38, q: "배와 유방 주위에 임신선이 나타난다.", a: "7~8개월" },
+      { id: 39, q: "커진 자궁이 내장기관을 눌러 숨이찬다.", a: "7~8개월" },
+      { id: 40, q: "소화가 잘 안 된다.", a: "7~8개월" },
+      { id: 41, q: "다리에 쥐가 자주 나며 손과 발이 붓는다.", a: "7~8개월" },
+      { id: 42, q: "소변 보는 횟수가 잦아진다.", a: "9~10개월" },
+      { id: 43, q: "자궁이 수축하여 배가 땅긴다.", a: "9~10개월" },
+      { id: 44, q: "태아가 골반 쪽으로 내려가 위장의 압박감이 덜해진다.", a: "9~10개월" },
+      { id: 45, q: "질과 자궁 입구가 부드러워 진다.", a: "9~10개월" }
+    ];
+
+    const STORAGE_KEY = "pregnancy_quiz_wrong_ids_v1";
+    let wrongIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    let currentMode = "all"; // 'all' | 'wrong'
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let sessionCorrect = 0;
+    let isAnswered = false;
+
+    // Fisher-Yates 셔플 알고리즘 (매번 완벽한 랜덤 순서 보장)
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // 문자열에서 연속된 정수 토큰 추출 (1과 10을 명확히 구분)
+    function extractNumbers(str) {
+      const matches = String(str).match(/\d+/g);
+      if (!matches) return [];
+      return Array.from(new Set(matches.map(n => parseInt(n, 10)))).sort((a, b) => a - b);
+    }
+
+    // 정오답 판별: 정답에 포함된 모든 숫자가 들어가야 하며, 다른 숫자가 들어가면 오답
+    function isAnswerCorrect(userInput, correctAnswer) {
+      const userNums = extractNumbers(userInput);
+      const targetNums = extractNumbers(correctAnswer);
+
+      if (userNums.length === 0 || userNums.length !== targetNums.length) {
+        return false;
+      }
+      for (let i = 0; i < targetNums.length; i++) {
+        if (userNums[i] !== targetNums[i]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function saveWrongIds() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(wrongIds)));
+      updateWrongCounters();
+    }
+
+    function updateWrongCounters() {
+      const count = wrongIds.size;
+      document.getElementById("wrongCountHeader").textContent = count;
+      document.getElementById("totalWrongCount").textContent = count;
+      document.getElementById("wrongCountResult").textContent = count;
+
+      const btnWrongHeader = document.getElementById("btnWrongMode");
+      btnWrongHeader.disabled = count === 0;
+
+      const btnWrongResult = document.getElementById("btnRetryWrongResult");
+      if (btnWrongResult) {
+        btnWrongResult.disabled = count === 0;
+      }
+    }
+
+    function startQuiz(mode) {
+      if (mode === "wrong" && wrongIds.size === 0) {
+        alert("현재 저장된 오답이 없습니다!");
+        return;
+      }
+
+      currentMode = mode;
+      const pool = mode === "wrong"
+        ? RAW_DATA.filter(item => wrongIds.has(item.id))
+        : RAW_DATA;
+
+      currentQuestions = shuffleArray(pool);
+      currentIndex = 0;
+      sessionCorrect = 0;
+      isAnswered = false;
+
+      const badge = document.getElementById("modeBadge");
+      if (mode === "wrong") {
+        badge.textContent = `오답 복습 모드 (${currentQuestions.length}문제 랜덤)`;
+        badge.classList.add("wrong-mode");
+      } else {
+        badge.textContent = `전체 문제 모드 (${currentQuestions.length}문제 랜덤)`;
+        badge.classList.remove("wrong-mode");
+      }
+
+      document.getElementById("quizScreen").style.display = "block";
+      document.getElementById("resultScreen").style.display = "none";
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      const item = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+
+      document.getElementById("progressBar").style.width = `${(currentIndex / total) * 100}%`;
+      document.getElementById("progressText").textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById("correctCount").textContent = sessionCorrect;
+      document.getElementById("questionText").textContent = item.q;
+
+      const input = document.getElementById("answerInput");
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+
+      document.getElementById("submitBtn").disabled = false;
+      document.getElementById("feedbackBox").className = "feedback";
+      document.getElementById("nextBtn").style.display = "none";
+    }
+
+    function checkAnswer() {
+      if (isAnswered) return;
+
+      const input = document.getElementById("answerInput");
+      const userVal = input.value.trim();
+      if (!userVal) {
+        input.focus();
+        return;
+      }
+
+      isAnswered = true;
+      input.disabled = true;
+      document.getElementById("submitBtn").disabled = true;
+
+      const item = currentQuestions[currentIndex];
+      const correct = isAnswerCorrect(userVal, item.a);
+
+      const feedbackBox = document.getElementById("feedbackBox");
+      const feedbackTitle = document.getElementById("feedbackTitle");
+      const feedbackDetail = document.getElementById("feedbackDetail");
+
+      if (correct) {
+        sessionCorrect++;
+        wrongIds.delete(item.id); // 맞히면 오답 노트에서 제거
+        feedbackBox.className = "feedback correct";
+        feedbackTitle.textContent = "정답입니다!";
+        feedbackDetail.textContent = `정답: ${item.a}`;
+      } else {
+        wrongIds.add(item.id); // 틀리면 오답 노트에 추가
+        const extracted = extractNumbers(userVal);
+        const extractedText = extracted.length > 0 ? extracted.join(", ") : "없음";
+        feedbackBox.className = "feedback wrong";
+        feedbackTitle.textContent = "오답입니다.";
+        feedbackDetail.innerHTML = `정답은 <strong>${item.a}</strong>입니다. (입력에서 인식된 숫자: ${extractedText})`;
+      }
+
+      saveWrongIds();
+      document.getElementById("correctCount").textContent = sessionCorrect;
+
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? "결과 보기" : "다음 문제 →";
+      nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quizScreen").style.display = "none";
+      document.getElementById("resultScreen").style.display = "block";
+
+      const total = currentQuestions.length;
+      const percent = Math.round((sessionCorrect / total) * 100);
+
+      document.getElementById("finalScore").textContent = `${percent}%`;
+      document.getElementById("finalRatio").textContent = `${sessionCorrect} / ${total}`;
+
+      if (percent === 100) {
+        document.getElementById("resultHeading").textContent = "완벽합니다! 모두 맞히셨어요!";
+        document.getElementById("resultSubtext").textContent = "모든 문항을 정확하게 학습하셨습니다.";
+      } else {
+        document.getElementById("resultHeading").textContent = "수고하셨습니다!";
+        document.getElementById("resultSubtext").textContent = `현재 누적 오답은 총 ${wrongIds.size}문제입니다. 아래 버튼으로 오답만 집중 복습할 수 있습니다.`;
+      }
+
+      renderWrongList();
+      updateWrongCounters();
+    }
+
+    function renderWrongList() {
+      const container = document.getElementById("wrongListContainer");
+      const listEl = document.getElementById("wrongListItems");
+      listEl.innerHTML = "";
+
+      if (wrongIds.size === 0) {
+        container.style.display = "none";
+        return;
+      }
+
+      container.style.display = "block";
+      const wrongItems = RAW_DATA.filter(item => wrongIds.has(item.id));
+      wrongItems.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "wrong-item";
+        div.innerHTML = `<div>${item.q}</div><div class="ans">정답: ${item.a}</div>`;
+        listEl.appendChild(div);
+      });
+    }
+
+    function clearWrongNotes() {
+      if (confirm("저장된 오답 노트를 모두 초기화할까요?")) {
+        wrongIds.clear();
+        saveWrongIds();
+        renderWrongList();
+      }
+    }
+
+    // 엔터키 단축키 지원
+    document.getElementById("answerInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!isAnswered) {
+          checkAnswer();
+        }
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && isAnswered && document.getElementById("quizScreen").style.display !== "none") {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // 초기화
+    updateWrongCounters();
+    startQuiz("all");
+  </script>
+</body>
+</html>
